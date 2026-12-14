@@ -5,6 +5,7 @@ import 'package:flame/events.dart';
 import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Color, KeyEventResult, Offset;
@@ -32,7 +33,7 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
   static const growInZ = -72.0;
   static const despawnZ = 10.0;
 
-  static final _camBase = Vector3(0, 4.2, 7.5);
+  static final _camBase = Vector3(0, 4.6, 7.5);
   static final _camTarget = Vector3(0, 1.2, -6);
 
   DinoDashGame()
@@ -87,6 +88,12 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
     _prefs = await SharedPreferences.getInstance();
     highScore = _prefs?.getInt('highScore') ?? 0;
 
+    try {
+      await FlameAudio.audioCache.loadAll(const ['jump.wav', 'game_over.wav']);
+    } catch (e) {
+      debugPrint('Audio preload failed: $e');
+    }
+
     await world.addAll([
       LightComponent.ambient(intensity: 0.8),
       LightComponent.point(position: Vector3(6, 14, 8), intensity: 0.9),
@@ -99,6 +106,7 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
       ),
       dino = Dino(),
     ]);
+    dino.onJump = () => _play('jump.wav');
   }
 
   void startGame() {
@@ -148,6 +156,7 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
   void _gameOver() {
     state = GameState.gameOver;
     dino.die();
+    _play('game_over.wav', volume: 1.0);
     _shake = 0.45;
     _sinceGameOver
       ..reset()
@@ -218,6 +227,15 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
         _gameOver();
         return;
       }
+    }
+  }
+
+  /// Plays a sound effect; audio problems should never crash the game.
+  void _play(String file, {double volume = 0.7}) {
+    try {
+      FlameAudio.play(file, volume: volume);
+    } catch (e) {
+      debugPrint('Could not play $file: $e');
     }
   }
 

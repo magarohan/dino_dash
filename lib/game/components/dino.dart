@@ -205,6 +205,9 @@ class Dino extends MeshComponent {
   double _duckTimer = 0;
   double _squash = 1; // 1 = standing, _duckScale = crouched
   bool dead = false;
+
+  /// Called when a jump actually starts (used for the jump sound).
+  void Function()? onJump;
   double _deadAngle = 0;
 
   static const _duckScale = 0.55;
@@ -248,6 +251,7 @@ class Dino extends MeshComponent {
       _vy = jumpSpeed;
       _airborne = true;
       _duckTimer = 0;
+      onJump?.call();
     }
   }
 
