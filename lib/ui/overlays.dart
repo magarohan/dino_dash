@@ -183,7 +183,7 @@ class HudOverlay extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Button(label: 'II', primary: false, onTap: game.togglePause),
+            _Button(label: '||', primary: false, onTap: game.togglePause),
             const Spacer(),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,

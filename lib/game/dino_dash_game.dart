@@ -58,7 +58,6 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
   double _distance = 0;
   double _spawnIn = 1.0;
   double _shake = 0;
-  double _menuTime = 0;
   final _sinceGameOver = Stopwatch();
 
   final ValueNotifier<int> score = ValueNotifier(0);
@@ -170,8 +169,7 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
 
     switch (state) {
       case GameState.menu:
-        _menuTime += dt;
-        _scrollWorld(5 * dt);
+        // Scene stays still until the player taps PLAY.
         return;
       case GameState.paused:
         return;
@@ -244,9 +242,7 @@ class DinoDashGame extends FlameGame3D<World3D, CameraComponent3D>
       sx = (_rng.nextDouble() - 0.5) * _shake * 1.6;
       sy = (_rng.nextDouble() - 0.5) * _shake * 1.6;
     }
-    var bob = 0.0;
-    if (state == GameState.menu) bob = sin(_menuTime * 0.6) * 0.5;
-    camera.position.setValues(follow + sx + bob, _camBase.y + sy, _camBase.z);
+    camera.position.setValues(follow + sx, _camBase.y + sy, _camBase.z);
     camera.target.setValues(follow * 0.6 + sx, _camTarget.y, _camTarget.z);
 
     // Blob shadow under the dino, shrinking as it jumps.
